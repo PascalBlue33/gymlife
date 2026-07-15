@@ -1,35 +1,48 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Tabs } from 'expo-router';
-import React from 'react';
+import { Platform } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { palette } from '@/components/gym-ui';
+
+const tabs = [
+  { name: 'index', title: 'Home', icon: 'home' },
+  { name: 'workout', title: 'Training', icon: 'fitness-center' },
+  { name: 'progress', title: 'Körper', icon: 'monitor-weight' },
+  { name: 'stats', title: 'Statistics', icon: 'insights' },
+] as const;
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
         tabBarButton: HapticTab,
+        tabBarActiveTintColor: palette.accent,
+        tabBarInactiveTintColor: palette.muted,
+        sceneStyle: { backgroundColor: palette.background },
+        tabBarStyle: {
+          position: 'absolute',
+          height: Platform.OS === 'ios' ? 88 : 72,
+          paddingTop: 8,
+          paddingBottom: Platform.OS === 'ios' ? 22 : 10,
+          backgroundColor: '#101012',
+          borderTopColor: palette.line,
+        },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: '800', letterSpacing: 0.4, textTransform: 'uppercase' },
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+      {tabs.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarIcon: ({ color, focused }) => (
+              <MaterialIcons name={tab.icon} size={focused ? 25 : 23} color={color} />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
